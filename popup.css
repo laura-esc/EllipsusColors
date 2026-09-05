@@ -1,0 +1,106 @@
+body {
+  width: 220px;
+  padding: 12px;
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
+h2 {
+  margin: 0 0 12px 0;
+  font-size: 17px;
+}
+
+.section {
+  padding: 10px 0;
+  border-top: 1px solid #ccc;
+}
+
+.section:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+
+h3 {
+  margin: 0 0 8px 0;
+  font-size: 14px;
+}
+
+.color-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 7px 0;
+}
+
+.color-row label {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+input[type="color"] {
+  width: 45px;
+  height: 25px;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  background: none;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ccc;
+}
+
+.setting-row > label:first-child {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+
+/* Switch */
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 38px;
+  height: 20px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: #ccc;
+  border-radius: 20px;
+  transition: 0.2s;
+}
+
+.slider::before {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  left: 2px;
+  top: 2px;
+  background-color: white;
+  border-radius: 50%;
+  transition: 0.2s;
+}
+
+.switch input:checked + .slider {
+  background-color: #555;
+}
+
+.switch input:checked + .slider::before {
+  transform: translateX(18px);
+}

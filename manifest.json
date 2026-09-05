@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "EllipsusColors",
+  "version": "1.0.0",
+  "description": "Change the colors of your works on Ellipsus main page!",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "*://*.ellipsus.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "EllipsusColors"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.ellipsus.com/*"
+      ],
+      "js": [
+        "index.js"
+      ]
+    }
+  ]
+}
