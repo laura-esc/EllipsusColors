@@ -1,22 +1,23 @@
-const defaultColors = {
-  // Background colors
-  hk: "#634F21",
-  pl: "#491A1A",
-  at: "#3F5D6F",
-  ut: "#4A3256",
-  omr: "#4F6449",
+// Empty until the user adds something
+let tags = [];      // { name, type: "background" or "border", color }
+let perRow = null;
+let own = {};       // colors chosen for single cards, by "work:<id>"
 
-  // Border colors
-  BETA: "#FF00FF",
-  EDITING: "#0000FF",
-  WRITING: "#FFA500",
 
-  // Grid
-  gridEnabled: true
-};
+// Identify a card by the ID in its link, so renaming keeps its color
+function cardKey(card) {
+  const href = card.querySelector("a[href]")?.getAttribute("href");
 
-let colores = { ...defaultColors };
-let gridEnabled = true;
+  if (!href) {
+    return null;
+  }
+
+  const ids = href.match(
+    /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi
+  );
+
+  return `work:${ids ? ids[ids.length - 1] : href}`;
+}
 
 
 // --------------------------------
@@ -24,16 +25,30 @@ let gridEnabled = true;
 // --------------------------------
 
 async function loadColors() {
-  const saved = await chrome.storage.sync.get(defaultColors);
+  const saved = await chrome.storage.sync.get(null);
 
-  colores = {
-    ...defaultColors,
-    ...saved
-  };
+  own = saved;
 
-  gridEnabled = saved.gridEnabled ?? true;
+  tags = saved.tags ?? [];
+  perRow = saved.perRow ?? null;
 
   applyColors();
+}
+
+
+// Color for the first tag in the title that has one of this type
+function findColor(etiquetas, type) {
+  for (const et of etiquetas) {
+    const match = tags.find(
+      tag => tag.type === type && tag.name.toLowerCase() === et
+    );
+
+    if (match) {
+      return match.color;
+    }
+  }
+
+  return null;
 }
 
 
@@ -53,26 +68,11 @@ function applyColors() {
 
   if (grid) {
 
-    if (gridEnabled) {
+    // An empty value restores Ellipsus's normal grid
+    grid.style.gridTemplateColumns = perRow
+      ? `repeat(${perRow}, minmax(0, 1fr))`
+      : "";
 
-      if (window.innerWidth > 2000) {
-
-        grid.style.gridTemplateColumns =
-          "repeat(6, minmax(0, 1fr))";
-
-      } else {
-
-        grid.style.gridTemplateColumns =
-          "repeat(4, minmax(0, 1fr))";
-
-      }
-
-    } else {
-
-      // Restore Ellipsus's normal grid
-      grid.style.gridTemplateColumns = "";
-
-    }
   }
 
 
@@ -96,7 +96,8 @@ function applyColors() {
     }
 
 
-    articulo.style.minWidth = "18%";
+    // Let cards shrink so that up to 10 fit in a row
+    articulo.style.minWidth = perRow ? "0" : "";
 
 
     // --------------------------------
@@ -105,75 +106,209 @@ function applyColors() {
 
     const texto = hijo[0].textContent;
 
+    // Tags can be written [like this] or (like this),
+    // and are kept in the order they appear in the title
     const etiquetas = [
-      ...texto.matchAll(/\[([^\]]+)\]/g)
-    ].map(m => m[1]);
+      ...texto.matchAll(/\[([^\]]+)\]/g),
+      ...texto.matchAll(/\(([^)]+)\)/g)
+    ]
+      .sort((a, b) => a.index - b.index)
+      .map(m => m[1].trim().toLowerCase());
+
+
+    addCardButton(articulo);
+
+    const propio = own[cardKey(articulo)] ?? {};
 
 
     // --------------------------------
     // BACKGROUND
     // --------------------------------
 
-    articulo.style.backgroundColor = "";
-
-    for (const et of etiquetas) {
-
-      if (
-        et === "hk" ||
-        et === "pl" ||
-        et === "at" ||
-        et === "ut" ||
-        et === "omr"
-      ) {
-
-        articulo.style.backgroundColor =
-          colores[et];
-
-        break;
-      }
-    }
+    articulo.style.backgroundColor =
+      propio.background ?? findColor(etiquetas, "background") ?? "";
 
 
     // --------------------------------
     // BORDER
     // --------------------------------
 
-    // Clear the previous border first
-    articulo.style.border = "";
-    articulo.style.borderRadius = "";
+    const borde = propio.border ?? findColor(etiquetas, "border");
 
-
-    if (etiquetas.includes("BETA")) {
-
-      articulo.style.border =
-        `2px solid ${colores.BETA}`;
-
-      articulo.style.borderRadius =
-        "15px";
-
-    }
-
-    else if (etiquetas.includes("EDITING")) {
-
-      articulo.style.border =
-        `2px solid ${colores.EDITING}`;
-
-      articulo.style.borderRadius =
-        "15px";
-
-    }
-
-    else if (etiquetas.includes("WRITING")) {
-
-      articulo.style.border =
-        `2px solid ${colores.WRITING}`;
-
-      articulo.style.borderRadius =
-        "15px";
-
-    }
+    articulo.style.border = borde ? `2px solid ${borde}` : "";
+    articulo.style.borderRadius = borde ? "15px" : "";
   }
 }
+
+
+// --------------------------------
+// COLOR A SINGLE CARD
+// --------------------------------
+
+let panel = null;
+
+// Keep clicks on our controls from also opening the work
+function isolate(element) {
+  for (const type of [
+    "pointerdown", "pointerup", "mousedown", "mouseup",
+    "click", "keydown", "keyup"
+  ]) {
+    element.addEventListener(type, event => {
+      event.stopPropagation();
+
+      if (type === "keydown" && event.key === "Escape") {
+        closePanel();
+      }
+    });
+  }
+}
+
+
+// The button sits on top of the card but outside it, because the whole
+// card is clickable and would take the click otherwise
+function addCardButton(card) {
+  const holder = card.parentElement;
+
+  if (holder.querySelector(":scope > .ec-button") || !cardKey(card)) {
+    return;
+  }
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "ec-button";
+  button.textContent = "🎨";
+  button.title = "Color only this card";
+  button.setAttribute("aria-label", button.title);
+
+  isolate(button);
+
+  button.addEventListener("click", event => {
+    event.preventDefault();
+    openPanel(card, button);
+  });
+
+  holder.setAttribute("data-ec-holder", "");
+  holder.append(button);
+}
+
+
+function closePanel() {
+  panel?.remove();
+  panel = null;
+}
+
+
+function openPanel(card, button) {
+  closePanel();
+
+  const key = cardKey(card);
+  const choice = { ...own[key] };
+  let timer;
+
+  const save = () => {
+    clearTimeout(timer);
+
+    if (choice.background || choice.border) {
+      chrome.storage.sync.set({ [key]: choice });
+    } else {
+      chrome.storage.sync.remove(key);
+    }
+  };
+
+  panel = document.createElement("div");
+  panel.className = "ec-panel";
+  isolate(panel);
+
+  const clearers = [];
+
+  for (const [type, text] of [
+    ["background", "Background"],
+    ["border", "Border"]
+  ]) {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+
+    input.type = "color";
+    input.value = choice[type] ?? "#808080";
+    input.classList.toggle("ec-unset", !choice[type]);
+
+    // Small x that removes just this color
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "ec-remove";
+    remove.textContent = "×";
+    remove.title = `Remove ${text.toLowerCase()} color`;
+    remove.setAttribute("aria-label", remove.title);
+    remove.disabled = !choice[type];
+
+    const clear = () => {
+      delete choice[type];
+      input.classList.add("ec-unset");
+      remove.disabled = true;
+    };
+
+    remove.addEventListener("click", () => {
+      clear();
+      save();
+    });
+
+    input.addEventListener("input", () => {
+      choice[type] = input.value;
+      input.classList.remove("ec-unset");
+      remove.disabled = false;
+      clearTimeout(timer);
+      timer = setTimeout(save, 300);
+    });
+
+    input.addEventListener("change", save);
+
+    label.append(text, input);
+
+    const row = document.createElement("div");
+    row.className = "ec-row";
+    row.append(label, remove);
+    panel.append(row);
+    clearers.push(clear);
+  }
+
+  const reset = document.createElement("button");
+  reset.type = "button";
+  reset.textContent = "Reset";
+
+  reset.addEventListener("click", () => {
+    clearers.forEach(clear => clear());
+    save();
+  });
+
+  panel.append(reset);
+  document.body.append(panel);
+
+  // Place it under the button, without leaving the window
+  const box = button.getBoundingClientRect();
+  const left = Math.min(box.left, window.innerWidth - panel.offsetWidth - 8);
+  const below = box.bottom + 4;
+  const fits = below + panel.offsetHeight < window.innerHeight;
+
+  panel.style.left = `${Math.max(8, left)}px`;
+  panel.style.top =
+    `${fits ? below : box.top - panel.offsetHeight - 4}px`;
+}
+
+
+// Close the panel when clicking elsewhere, scrolling or pressing Escape
+document.addEventListener("pointerdown", event => {
+  if (!event.target.closest(".ec-panel, .ec-button")) {
+    closePanel();
+  }
+}, true);
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    closePanel();
+  }
+}, true);
+
+window.addEventListener("scroll", closePanel, true);
 
 
 // --------------------------------
@@ -194,15 +329,10 @@ observer.observe(document.body, {
 // LISTEN FOR POPUP CHANGES
 // --------------------------------
 
-chrome.runtime.onMessage.addListener((message) => {
+chrome.storage.onChanged.addListener((changes, area) => {
 
-  if (
-    message.type === "colorsUpdated" ||
-    message.type === "settingsUpdated"
-  ) {
-
+  if (area === "sync") {
     loadColors();
-
   }
 
 });
@@ -213,21 +343,3 @@ chrome.runtime.onMessage.addListener((message) => {
 // --------------------------------
 
 loadColors();
-
-
-
-/*
-
-{
-    "manifest_version": 3,
-    "name": "EllipsusColors",
-    "description": "Change the colors of your works on Ellipsus main page",
-    "version": "1.0",
-
-    "content_scripts": [{
-        "matches": ["https://write.ellipsus.com/?view=owned"],
-        "js": ["index.js"]
-    }]
-}
-
-*/

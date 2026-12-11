@@ -11,62 +11,34 @@
   <h2>Ellipsus Colors</h2>
 
   <div class="setting-row">
-    <label for="gridToggle">Change grid layout</label>
-
-    <label class="switch">
-      <input type="checkbox" id="gridToggle">
-      <span class="slider"></span>
-    </label>
+    <label for="perRow">Number of works per row</label>
+    <input type="number" id="perRow" min="1" max="10" step="1" placeholder="–">
   </div>
 
-  <div class="section">
+  <p class="hint">Write a tag in [brackets] or (parentheses) in a work's title to color it.</p>
+
+  <div class="section" data-type="background">
     <h3>Background</h3>
 
-    <div class="color-row">
-      <label for="hk">HK</label>
-      <input type="color" id="hk">
-    </div>
+    <div class="tag-list"></div>
 
-    <div class="color-row">
-      <label for="pl">PL</label>
-      <input type="color" id="pl">
-    </div>
-
-    <div class="color-row">
-      <label for="at">AT</label>
-      <input type="color" id="at">
-    </div>
-
-    <div class="color-row">
-      <label for="ut">UT</label>
-      <input type="color" id="ut">
-    </div>
-
-    <div class="color-row">
-      <label for="omr">OMR</label>
-      <input type="color" id="omr">
-    </div>
+    <form class="add-form">
+      <input type="text" class="new-name" placeholder="Tag name" maxlength="30" required aria-label="New background tag name">
+      <input type="color" class="new-color" aria-label="New background tag color">
+      <button type="submit">Add</button>
+    </form>
   </div>
 
-
-  <div class="section">
+  <div class="section" data-type="border">
     <h3>Border</h3>
 
-    <div class="color-row">
-      <label for="WRITING">WRITING</label>
-      <input type="color" id="WRITING">
-    </div>
+    <div class="tag-list"></div>
 
-    <div class="color-row">
-      <label for="EDITING">EDITING</label>
-      <input type="color" id="EDITING">
-    </div>
-
-    <div class="color-row">
-      <label for="BETA">BETA</label>
-      <input type="color" id="BETA">
-    </div>
-
+    <form class="add-form">
+      <input type="text" class="new-name" placeholder="Tag name" maxlength="30" required aria-label="New border tag name">
+      <input type="color" class="new-color" aria-label="New border tag color">
+      <button type="submit">Add</button>
+    </form>
   </div>
 
   <script src="popup.js"></script>

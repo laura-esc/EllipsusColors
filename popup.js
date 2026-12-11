@@ -1,104 +1,135 @@
-const defaultColors = {
-  hk: "#634F21",
-  pl: "#491A1A",
-  at: "#3F5D6F",
-  ut: "#4A3256",
-  omr: "#4F6449",
+const perRowInput = document.getElementById("perRow");
 
-  BETA: "#FF00FF",
-  EDITING: "#0000FF",
-  WRITING: "#FFA500",
+// { name, type: "background" or "border", color }
+let tags = [];
+let saveTimer;
 
-  gridEnabled: true
-};
 
-const colorInputs = [
-  "hk",
-  "pl",
-  "at",
-  "ut",
-  "omr",
-  "BETA",
-  "EDITING",
-  "WRITING"
-];
+function saveTags() {
+  clearTimeout(saveTimer);
+  chrome.storage.sync.set({ tags });
+}
+
+
+// Build one row: tag name, color picker and remove button
+function createRow(tag) {
+  const row = document.createElement("div");
+  row.className = "color-row";
+
+  const label = document.createElement("label");
+  label.textContent = tag.name;
+
+  const controls = document.createElement("span");
+  controls.className = "controls";
+
+  const input = document.createElement("input");
+  input.type = "color";
+  input.value = tag.color;
+  input.setAttribute("aria-label", `${tag.name} color`);
+
+  // While dragging in the picker, wait for a pause before saving,
+  // because Chrome limits how often sync storage can be written
+  input.addEventListener("input", () => {
+    tag.color = input.value;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveTags, 300);
+  });
+
+  input.addEventListener("change", saveTags);
+
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "remove";
+  remove.textContent = "×";
+  remove.setAttribute("aria-label", `Remove ${tag.name}`);
+
+  remove.addEventListener("click", () => {
+    tags = tags.filter(other => other !== tag);
+    saveTags();
+    showTags();
+  });
+
+  controls.append(input, remove);
+  row.append(label, controls);
+
+  return row;
+}
+
+
+function showTags() {
+  for (const section of document.querySelectorAll(".section")) {
+    const rows = tags
+      .filter(tag => tag.type === section.dataset.type)
+      .map(createRow);
+
+    section.querySelector(".tag-list").replaceChildren(...rows);
+  }
+}
+
+
+// "Add" buttons (pressing Enter works too)
+for (const section of document.querySelectorAll(".section")) {
+  const form = section.querySelector(".add-form");
+  const nameInput = form.querySelector(".new-name");
+  const colorInput = form.querySelector(".new-color");
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    // Accept "tag", "[tag]" or "(tag)"
+    const name = nameInput.value
+      .trim()
+      .replace(/^[\[(]|[\])]$/g, "")
+      .trim();
+
+    if (!name) {
+      return;
+    }
+
+    const type = section.dataset.type;
+    const existing = tags.find(
+      tag => tag.type === type &&
+        tag.name.toLowerCase() === name.toLowerCase()
+    );
+
+    // Adding a tag that already exists just changes its color
+    if (existing) {
+      existing.color = colorInput.value;
+    } else {
+      tags.push({ name, type, color: colorInput.value });
+    }
+
+    nameInput.value = "";
+    saveTags();
+    showTags();
+  });
+}
 
 
 // Load saved settings
 async function loadSettings() {
-  const saved = await chrome.storage.sync.get(defaultColors);
+  const saved = await chrome.storage.sync.get(["tags", "perRow"]);
 
-  // Load colors
-  for (const name of colorInputs) {
-    const input = document.getElementById(name);
+  tags = saved.tags ?? [];
+  perRowInput.value = saved.perRow ?? "";
 
-    if (input) {
-      input.value = saved[name];
-    }
+  showTags();
+}
+
+
+// Number of works per row (empty = Ellipsus's normal layout)
+perRowInput.addEventListener("input", () => {
+  if (perRowInput.value === "") {
+    chrome.storage.sync.remove("perRow");
+    return;
   }
 
-  // Load grid switch
-  const gridToggle = document.getElementById("gridToggle");
+  const number = Math.round(Number(perRowInput.value));
+  const clamped = Math.min(10, Math.max(1, number));
 
-  if (gridToggle) {
-    gridToggle.checked = saved.gridEnabled;
-  }
-}
-
-
-// Tell the current Ellipsus tab to update
-async function notifyContentScript() {
-  const tabs = await chrome.tabs.query({
-    active: true,
-    currentWindow: true
-  });
-
-  if (tabs[0]?.id) {
-    chrome.tabs.sendMessage(
-      tabs[0].id,
-      {
-        type: "settingsUpdated"
-      }
-    ).catch(() => {});
-  }
-}
-
-
-// Save a color
-async function saveColor(name, value) {
-  await chrome.storage.sync.set({
-    [name]: value
-  });
-
-  await notifyContentScript();
-}
-
-
-// Color picker listeners
-for (const name of colorInputs) {
-  const input = document.getElementById(name);
-
-  if (input) {
-    input.addEventListener("input", (event) => {
-      saveColor(name, event.target.value);
-    });
-  }
-}
-
-
-// Grid switch listener
-const gridToggle = document.getElementById("gridToggle");
-
-if (gridToggle) {
-  gridToggle.addEventListener("change", async (event) => {
-
-    await chrome.storage.sync.set({
-      gridEnabled: event.target.checked
-    });
-
-    await notifyContentScript();
-  });
-}
+  perRowInput.value = clamped;
+  chrome.storage.sync.set({ perRow: clamped });
+});
 
 
 // Initial load
