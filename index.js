@@ -37,18 +37,24 @@ async function loadColors() {
 
 
 // Color for the first tag in the title that has one of this type
-function findColor(etiquetas, type) {
+function findTag(etiquetas, type) {
   for (const et of etiquetas) {
     const match = tags.find(
       tag => tag.type === type && tag.name.toLowerCase() === et
     );
 
     if (match) {
-      return match.color;
+      return match;
     }
   }
 
   return null;
+}
+
+
+// Only these line styles are accepted
+function lineStyle(style) {
+  return ["dashed", "dotted"].includes(style) ? style : "solid";
 }
 
 
@@ -126,16 +132,20 @@ function applyColors() {
     // --------------------------------
 
     articulo.style.backgroundColor =
-      propio.background ?? findColor(etiquetas, "background") ?? "";
+      propio.background ?? findTag(etiquetas, "background")?.color ?? "";
 
 
     // --------------------------------
     // BORDER
     // --------------------------------
 
-    const borde = propio.border ?? findColor(etiquetas, "border");
+    const bordeTag = findTag(etiquetas, "border");
+    const borde = propio.border ?? bordeTag?.color;
+    const estilo = lineStyle(
+      propio.border ? propio.borderStyle : bordeTag?.style
+    );
 
-    articulo.style.border = borde ? `2px solid ${borde}` : "";
+    articulo.style.border = borde ? `2px ${estilo} ${borde}` : "";
     articulo.style.borderRadius = borde ? "15px" : "";
   }
 }
@@ -220,6 +230,7 @@ function openPanel(card, button) {
   isolate(panel);
 
   const clearers = [];
+  let styleSelect;
 
   for (const [type, text] of [
     ["background", "Background"],
@@ -243,6 +254,12 @@ function openPanel(card, button) {
 
     const clear = () => {
       delete choice[type];
+
+      if (type === "border") {
+        delete choice.borderStyle;
+        styleSelect.value = "solid";
+      }
+
       input.classList.add("ec-unset");
       remove.disabled = true;
     };
@@ -270,6 +287,29 @@ function openPanel(card, button) {
     panel.append(row);
     clearers.push(clear);
   }
+
+  // Line style for the border
+  const styleRow = document.createElement("div");
+  styleRow.className = "ec-row";
+
+  const styleLabel = document.createElement("label");
+  styleSelect = document.createElement("select");
+  styleSelect.className = "ec-style";
+
+  for (const option of ["solid", "dashed", "dotted"]) {
+    styleSelect.add(new Option(option, option));
+  }
+
+  styleSelect.value = lineStyle(choice.borderStyle);
+
+  styleSelect.addEventListener("change", () => {
+    choice.borderStyle = styleSelect.value;
+    save();
+  });
+
+  styleLabel.append("Line", styleSelect);
+  styleRow.append(styleLabel);
+  panel.insertBefore(styleRow, null);
 
   const reset = document.createElement("button");
   reset.type = "button";

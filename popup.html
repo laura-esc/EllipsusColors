@@ -2,42 +2,45 @@
 <html>
 <head>
   <meta charset="UTF-8">
-  <title>Ellipsus Colors</title>
+  <title>Format Ellipsus</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 
 <body>
 
-  <h2>Ellipsus Colors</h2>
+  <h2 class="textcolor">Format Ellipsus</h2>
 
   <div class="setting-row">
-    <label for="perRow">Number of works per row</label>
-    <input type="number" id="perRow" min="1" max="10" step="1" placeholder="–">
+    <label for="perRow" class="textcolor">Works per row:</label>
+    <input class="textcolor" type="number" id="perRow" min="1" max="10" step="1" placeholder="2">
   </div>
 
-  <p class="hint">Write a tag in [brackets] or (parentheses) in a work's title to color it.</p>
-
   <div class="section" data-type="background">
-    <h3>Background</h3>
+    <h3 class="textcolor">Background</h3><p class="textcolor hover1">🛈<span class="tooltip textcolor">Write a tag in [brackets] or (parentheses)<br>in a work's title to color its card!</span></p>
 
-    <div class="tag-list"></div>
+    <div class="tag-list textcolor"></div>
 
     <form class="add-form">
-      <input type="text" class="new-name" placeholder="Tag name" maxlength="30" required aria-label="New background tag name">
+      <input type="text" class="new-name textcolor" placeholder="Tag name" maxlength="30" required aria-label="New background tag name">
       <input type="color" class="new-color" aria-label="New background tag color">
-      <button type="submit">Add</button>
+      <button type="submit">🞥</button>
     </form>
   </div>
 
   <div class="section" data-type="border">
-    <h3>Border</h3>
+    <h3 class="textcolor">Border</h3><p class="textcolor hover2">🛈<span class="tooltip2 textcolor">Write a tag in [brackets] or (parentheses)<br>in a work's title to give it a border!</span></p>
 
-    <div class="tag-list"></div>
+    <div class="tag-list textcolor"></div>
 
     <form class="add-form">
-      <input type="text" class="new-name" placeholder="Tag name" maxlength="30" required aria-label="New border tag name">
+      <input type="text" class="new-name textcolor" placeholder="Tag name" maxlength="30" required aria-label="New border tag name">
+      <select class="new-style" aria-label="New border tag line style">
+        <option value="solid">Solid</option>
+        <option value="dashed">Dashed</option>
+        <option value="dotted">Dotted</option>
+      </select>
       <input type="color" class="new-color" aria-label="New border tag color">
-      <button type="submit">Add</button>
+      <button type="submit">🞥</button>
     </form>
   </div>
 

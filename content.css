@@ -79,3 +79,7 @@
 .ec-panel .ec-remove:disabled {
   visibility: hidden;
 }
+
+.ec-panel select {
+  font: inherit;
+}

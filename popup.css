@@ -3,16 +3,43 @@ body {
   padding: 12px;
   margin: 0;
   font-family: Arial, sans-serif;
+  background-color: #3b3b3b;
+  border: 3px solid rgb(228, 228, 228);
+}
+
+.textcolor{
+  color: rgb(228, 228, 228);
+}
+
+h2, h3{
+  color: #ff5722 !important;
+}
+
+button{
+  background-color: #3b3b3b;
+  border: none;
+  border-radius: 15px;
+  color: rgb(228, 228, 228);
+}
+
+input#perRow {
+  background-color: #3b3b3b;
+  border: none;
+  font-size: large;
+  justify-items: end;
 }
 
 h2 {
   margin: 0 0 12px 0;
-  font-size: 17px;
+  font-size: 20px;
+  text-align: center;
+  /*text-decoration: underline;*/
 }
 
 .section {
   padding: 10px 0;
-  border-top: 1px solid #ccc;
+  /*border-top: 1px solid #ccc;*/
+  margin-top: 2%;
 }
 
 .section:first-of-type {
@@ -23,13 +50,16 @@ h2 {
 h3 {
   margin: 0 0 8px 0;
   font-size: 14px;
+  display: inline-block;
+  margin-right: 2%;
 }
 
 .color-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 7px 0;
+  padding: 1% 5%;
+  border-bottom: solid 2px #212121;
 }
 
 .color-row label {
@@ -38,7 +68,7 @@ h3 {
 }
 
 input[type="color"] {
-  width: 45px;
+  width: 35px;
   height: 25px;
   padding: 0;
   border: none;
@@ -51,9 +81,6 @@ input[type="color"] {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #ccc;
 }
 
 .setting-row > label:first-child {
@@ -87,6 +114,7 @@ input[type="color"] {
   cursor: pointer;
   font-size: 16px;
   padding: 0 2px;
+  color: rgb(228, 228, 228) !important;
 }
 
 .add-form {
@@ -94,9 +122,77 @@ input[type="color"] {
   align-items: center;
   gap: 6px;
   margin-top: 8px;
+  /*background-color: #b0b0b0;*/
+  padding: 2% 4%;
+  border-radius: 25px;
+  border: solid 2px #b0b0b0;
+
+  button:hover {
+    background-color: #b0b0b0;
+    cursor: pointer;
+    color: #3b3b3b
+  }
 }
 
 .new-name {
   flex: 1;
+  min-width: 0;
+  background-color: #3b3b3b;
+  border: none;
+}
+
+
+.tooltip {
+  visibility: hidden;
+  background: #1e1e1e;
+  color: white;
+  padding: 6px 10px;
+  border-radius: 6px;
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-40%);
+  white-space: nowrap;
+}
+
+.tooltip2 {
+  visibility: hidden;
+  background: #1e1e1e;
+  color: white;
+  padding: 6px 10px;
+  border-radius: 6px;
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-25%) !important;
+  white-space: nowrap;
+}
+
+.hover1:hover .tooltip {
+  visibility: visible;
+}
+
+.hover2:hover .tooltip2 {
+  visibility: visible;
+}
+
+
+p {
+  position: relative;
+  display: inline-block;
+}
+
+/* Border line style dropdowns */
+select {
+  background-color: #3b3b3b;
+  color: rgb(228, 228, 228);
+  border: 1px solid #b0b0b0;
+  border-radius: 10px;
+  font-size: 12px;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+.add-form select {
   min-width: 0;
 }

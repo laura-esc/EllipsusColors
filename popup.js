@@ -11,6 +11,18 @@ function saveTags() {
 }
 
 
+function createStyleSelect(value) {
+  const select = document.createElement("select");
+
+  for (const option of ["solid", "dashed", "dotted"]) {
+    select.add(new Option(option, option));
+  }
+
+  select.value = value ?? "solid";
+  return select;
+}
+
+
 // Build one row: tag name, color picker and remove button
 function createRow(tag) {
   const row = document.createElement("div");
@@ -49,6 +61,18 @@ function createRow(tag) {
     showTags();
   });
 
+  if (tag.type === "border") {
+    const select = createStyleSelect(tag.style);
+    select.setAttribute("aria-label", `${tag.name} line style`);
+
+    select.addEventListener("change", () => {
+      tag.style = select.value;
+      saveTags();
+    });
+
+    controls.append(select);
+  }
+
   controls.append(input, remove);
   row.append(label, controls);
 
@@ -72,6 +96,7 @@ for (const section of document.querySelectorAll(".section")) {
   const form = section.querySelector(".add-form");
   const nameInput = form.querySelector(".new-name");
   const colorInput = form.querySelector(".new-color");
+  const styleInput = form.querySelector(".new-style");
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -95,8 +120,18 @@ for (const section of document.querySelectorAll(".section")) {
     // Adding a tag that already exists just changes its color
     if (existing) {
       existing.color = colorInput.value;
+
+      if (styleInput) {
+        existing.style = styleInput.value;
+      }
     } else {
-      tags.push({ name, type, color: colorInput.value });
+      const tag = { name, type, color: colorInput.value };
+
+      if (styleInput) {
+        tag.style = styleInput.value;
+      }
+
+      tags.push(tag);
     }
 
     nameInput.value = "";
